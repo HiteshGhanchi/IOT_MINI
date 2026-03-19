@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ESP32 Smart Home</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: linear-gradient(135deg, #e7f0ff, #ffffff);
+        padding: 30px;
+        margin: 0;
+    }
+
+    h1 {
+        text-align: center;
+        color: #003399;
+        margin-bottom: 30px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+        margin-top: 0;
+        color: #0044cc;
+    }
+
+    .data-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f7faff;
+        border: 1px solid #dce6ff;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 12px;
+    }
+
+    .data-label {
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .data-value {
+        font-size: 20px;
+        color: #003399;
+        font-weight: bold;
+    }
+
+    button {
+        padding: 12px 18px;
+        margin: 10px;
+        background: #0066ff;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #0052cc;
+        transform: scale(1.05);
+    }
+
+    .alert-box {
+        padding: 20px;
+        background: #ffe6e6;
+        border-left: 6px solid red;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: bold;
+        color: red;
+        min-height: 30px;
+    }
+
+    .icon {
+        font-size: 22px;
+        margin-right: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>🏠 ESP32 Smart Home Dashboard</h1>
+
+<div class="container">
+
+    <!-- SENSOR CARD -->
+    <div class="card">
+        <h2>📡 Sensor Data</h2>
+
+        <div class="data-box">
+            <span class="data-label"><span class="icon">💡</span> LDR</span>
+            <span class="data-value" id="ldr"></span>
+        </div>
+
+        <div class="data-box">
+            <span class="data-label"><span class="icon">🌡️</span> Temperature</span>
+            <span class="data-value"><span id="temp"></span> °C</span>
+        </div>
+
+        <div class="data-box">
+            <span class="data-label"><span class="icon">💧</span> Humidity</span>
+            <span class="data-value"><span id="hum"></span> %</span>
+        </div>
+
+        <div class="data-box">
+            <span class="data-label"><span class="icon">🚶</span> Motion</span>
+            <span class="data-value" id="motion"></span>
+        </div>
+    </div>
+
+    <!-- RELAY -->
+    <div class="card">
+        <h2>🔌 Relay Control</h2>
+        <div class="data-box">
+            <span class="data-label"><span class="icon">⚡</span> Relay State</span>
+            <span class="data-value" id="relay"></span>
+        </div>
+        <button onclick="toggleRelay()">Toggle Relay</button>
+    </div>
+
+    <!-- MODE -->
+    <div class="card">
+        <h2>⚙️ Mode</h2>
+        <div class="data-box">
+            <span class="data-label"><span class="icon">🎛️</span> Current Mode</span>
+            <span class="data-value" id="mode"></span>
+        </div>
+        <button onclick="setMode('normal')">Normal Mode</button>
+        <button onclick="setMode('alert')">Alert Mode</button>
+    </div>
+
+    <!-- ALERT -->
+    <div class="card">
+        <h2>🚨 Alerts</h2>
+        <div class="alert-box" id="alert"></div>
+    </div>
+
+</div>
+
+<script>
+function update() {
+    fetch("/sensor")
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById("ldr").innerHTML = data.ldr;
+        document.getElementById("temp").innerHTML = data.temp;
+        document.getElementById("hum").innerHTML = data.hum;
+        document.getElementById("motion").innerHTML = data.motion;
+        document.getElementById("relay").innerHTML = data.relay;
+        document.getElementById("mode").innerHTML = data.mode;
+        document.getElementById("alert").innerHTML = data.alert;
+    });
+}
+
+setInterval(update, 1000);
+
+function toggleRelay() {
+    fetch("/toggle");
+}
+
+function setMode(m) {
+    fetch("/mode?set=" + m);
+}
+</script>
+
+</body>
+</html>
